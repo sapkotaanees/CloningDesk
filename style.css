@@ -1,0 +1,166 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #243447;
+}
+
+header {
+    background: #153447;
+    color: white;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 26px;
+}
+
+header span {
+    color: #b5d6dc;
+    font-size: 13px;
+}
+
+nav {
+    background: white;
+    padding: 12px;
+    border-bottom: 1px solid #dbe2e8;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+button {
+    border: 1px solid #ccd6df;
+    background: white;
+    color: #243447;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #e0f2f1;
+    border-color: #0d9488;
+}
+
+.workspace {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    min-height: 80vh;
+}
+
+aside {
+    background: #e2e8f0;
+    padding: 20px;
+}
+
+aside button {
+    width: 100%;
+    text-align: left;
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+
+main {
+    padding: 20px;
+    min-width: 0;
+}
+
+.panel {
+    background: white;
+    border: 1px solid #dbe2e8;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+label {
+    display: block;
+    margin: 12px 0 6px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #b8c5d1;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+textarea {
+    min-height: 150px;
+    font-family: monospace;
+    line-height: 1.7;
+    resize: vertical;
+    overflow-wrap: anywhere;
+}
+
+.statistics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.statistics h2 {
+    color: #0d9488;
+    margin-bottom: 0;
+}
+
+#dnaMap {
+    display: block;
+    width: 100%;
+    max-height: 350px;
+}
+
+#composition {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    gap: 12px;
+}
+
+.nucleotide {
+    text-align: center;
+    padding: 12px;
+}
+
+.nucleotide strong {
+    font-size: 24px;
+}
+
+#status {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    padding: 18px;
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+}
+
+@media (max-width: 650px) {
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+
+    main {
+        padding: 10px;
+    }
+
+    aside {
+        padding: 12px;
+    }
+}
