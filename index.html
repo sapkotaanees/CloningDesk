@@ -1,15 +1,81 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Cloning Tool</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PlasmidLab</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Cloning Tool</h1>
-    <p>Developed by Anish Sapkota</p>
-    <p>A free molecular biology application.</p>
-    <button onclick="alert('It works!')">
-        Test Application
-    </button>
+
+<header>
+    <h1>PlasmidLab</h1>
+    <span>Version 0.1</span>
+</header>
+
+<nav>
+    <button id="newBtn">New sequence</button>
+    <button id="importBtn">Import</button>
+    <button id="saveBtn">Save</button>
+    <button id="exportBtn">Export FASTA</button>
+    <input type="file" id="fileInput"
+           accept=".fa,.fasta,.fna,.txt" hidden>
+</nav>
+
+<div class="workspace">
+
+    <aside>
+        <h3>My Sequences</h3>
+        <div id="sequenceList"></div>
+    </aside>
+
+    <main>
+        <section class="panel">
+            <label>Sequence name</label>
+            <input id="sequenceName" value="Untitled DNA">
+
+            <label>DNA topology</label>
+            <select id="topology">
+                <option>Circular</option>
+                <option>Linear</option>
+            </select>
+
+            <label>DNA sequence</label>
+            <textarea id="sequence"
+                placeholder="Paste your DNA sequence here..."
+                spellcheck="false"></textarea>
+
+            <p id="status" role="status"></p>
+        </section>
+
+        <section class="statistics">
+            <div class="panel">
+                Length
+                <h2 id="length">0 bp</h2>
+            </div>
+            <div class="panel">
+                GC Content
+                <h2 id="gc">0%</h2>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h3>DNA Map</h3>
+            <svg id="dnaMap" viewBox="0 0 500 300"></svg>
+        </section>
+
+        <section class="panel">
+            <h3>Nucleotide Composition</h3>
+            <div id="composition"></div>
+        </section>
+    </main>
+</div>
+
+<footer>
+    PlasmidLab v0.1 | Developed by Anish Sapkota
+</footer>
+
+<script src="script.js"></script>
 </body>
 </html>
