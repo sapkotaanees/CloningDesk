@@ -524,115 +524,28 @@
     // ======================================================
     // 8. FORMAT NUCLEOTIDES AND BACKBONE
     // ======================================================
+// One space after five bases.
+// Two spaces after ten bases.
 
-    function makeBases(
-        sequence,
-        start,
-        type,
-        settings
-    ) {
+if (i > 0 && i % 5 === 0) {
 
-        const container =
-            document.createElement("span");
+    const space =
+        document.createElement("span");
 
-        container.className = "dna-bases";
+    space.className = "dna-space";
 
-        if (type === "complement") {
+    if (i % 10 === 0) {
 
-            container.classList.add(
-                "dna-complement"
-            );
-        }
+        space.classList.add("wide");
+        space.textContent = "  ";
 
-        if (type === "connection") {
+    } else {
 
-            container.classList.add(
-                "dna-connection"
-            );
-
-            container.setAttribute(
-                "aria-hidden",
-                "true"
-            );
-        }
-
-        for (let i = 0; i < sequence.length; i++) {
-
-            // One space after five bases.
-            // Two spaces after ten bases.
-
-            if (i > 0 && i % 5 === 0) {
-
-                const space =
-                    document.createElement("span");
-
-                space.className = "dna-space";
-
-                if (i % 10 === 0) {
-
-                    space.classList.add("wide");
-                    space.textContent = "  ";
-
-                } else {
-
-                    space.textContent = " ";
-                }
-
-                container.append(space);
-            }
-
-            const original = sequence[i];
-
-            let base = original;
-
-            if (type === "complement") {
-
-                base = complements[original] || "N";
-            }
-
-            const cell =
-                document.createElement("span");
-
-            cell.className = "dna-base";
-
-            // Global nucleotide coordinate.
-
-            const position = start + i + 1;
-
-            cell.dataset.position = position;
-
-            // Create backbone ticks.
-
-            if (type === "connection") {
-
-                cell.textContent = "";
-
-                if (position % 10 === 0) {
-
-                    cell.classList.add("tick-ten");
-
-                } else if (position % 5 === 0) {
-
-                    cell.classList.add("tick-five");
-                }
-
-            } else {
-
-                cell.textContent = base;
-
-                if (settings.colorBases) {
-
-                    cell.style.color =
-                        baseColors[base] || "#64748b";
-                }
-            }
-
-            container.append(cell);
-        }
-
-        return container;
+        space.textContent = " ";
     }
 
+    container.append(space);
+}
     // ======================================================
     // 9. BUILD INDIVIDUAL STRAND ROWS
     // ======================================================
