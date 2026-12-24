@@ -149,8 +149,14 @@ function analyze() {
 
     $("composition").replaceChildren();
 
-    for (const base of Object.keys(counts)) {
-        const item = document.createElement("div");
+for (const base of Object.keys(counts)) {
+
+    // Hide ambiguous nucleotides with zero counts.
+    if (!"ATGC".includes(base) && counts[base] === 0) {
+        continue;
+    }
+
+    const item = document.createElement("div");
         item.className = "nucleotide";
 
         item.title =
