@@ -64,7 +64,48 @@
         colorBases: false
     };
 
-    let basesPerLine = 60;  function calculateBasesPerLine() {      const styles = getComputedStyle(viewer);      const probe = document.createElement("span");      probe.textContent = "0000000000";      probe.style.cssText = `         position: absolute;         visibility: hidden;         white-space: nowrap;     `;      viewer.append(probe);      const baseWidth =         probe.getBoundingClientRect().width / 10;      probe.remove();      if (!baseWidth || !viewer.clientWidth) {         return basesPerLine;     }      const padding =         parseFloat(styles.paddingLeft) +         parseFloat(styles.paddingRight);      // Reserve space for position and direction labels.      const labelWidth = baseWidth * 15;      const availableWidth =         viewer.clientWidth -         padding -         labelWidth -         8;      const capacity = Math.floor(         availableWidth / baseWidth     );      // Round down to a multiple of ten.      return Math.max(         10,         Math.floor(capacity / 10) * 10     ); }
+ 
+    let basesPerLine = 60;
+
+    function calculateBasesPerLine() {
+
+        if (!viewer.clientWidth) {
+            return basesPerLine;
+        }
+
+        const styles = getComputedStyle(viewer);
+
+        const probe = document.createElement("span");
+
+        probe.style.cssText =
+            "position:absolute;visibility:hidden;width:10ch;";
+
+        viewer.append(probe);
+
+        const baseWidth =
+            probe.getBoundingClientRect().width / 10;
+
+        probe.remove();
+
+        if (!baseWidth) {
+            return basesPerLine;
+        }
+
+        const padding =
+            parseFloat(styles.paddingLeft) +
+            parseFloat(styles.paddingRight);
+
+        const available =
+            viewer.clientWidth -
+            padding -
+            15 * baseWidth -
+            8;
+
+        return Math.max(
+            10,
+            Math.floor(available / baseWidth / 10) * 10
+        );
+    }
 
     // ======================================================
     // 2. DOCUMENT-SPECIFIC VIEW SETTINGS
