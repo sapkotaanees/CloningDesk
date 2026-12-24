@@ -768,9 +768,13 @@ analyze();
                 i + basesPerLine
             );
 
-            bases.textContent = line
-                .match(/.{1,10}/g)
-                .join(" ");
+bases.textContent = line
+    .match(/.{1,10}/g)
+    .map(block => block
+        .match(/.{1,5}/g)
+        .join(" ")
+    )
+    .join("  ");
 
             bases.style.color = "#243447";
 
