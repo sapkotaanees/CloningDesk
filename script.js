@@ -1,17 +1,20 @@
 
 // ==========================================================
-// PLASMIDLAB v0.1.1
+// PLASMIDLAB v0.2.1
+// Multiple Document Workspace
 // Developed by Anish Sapkota
 // ==========================================================
 
 const $ = id => document.getElementById(id);
+
 const storageKey = "plasmidlab-v01";
 
 let library = [];
+let documents = [];
 let activeId = null;
 
 // ==========================================================
-// 1. IUPAC NUCLEOTIDE DEFINITIONS
+// 1. IUPAC DEFINITIONS
 // ==========================================================
 
 const nucleotideCodes = {
@@ -51,46 +54,710 @@ const nucleotideColors = {
 };
 
 // ==========================================================
-// 2. STATUS AND SEQUENCE VALIDATION
+// 2. GENERAL HELPERS
 // ==========================================================
 
 function status(message, error = false) {
     $("status").textContent = message;
     $("status").style.color =
-        error ? "#dc2626" : "#0d9488";
+        error ? "#fca5a5" : "#ffffff";
+}
+
+function cleanDNA(value) {
+    return value
+        .toUpperCase()
+        .replace(/[^ATGCRYSWKMBDHVN]/g, "");
 }
 
 function getSequence() {
-    return $("sequence").value
-        .replace(/\s/g, "")
-        .toUpperCase();
+    return cleanDNA($("sequence").value);
 }
 
 function validSequence(seq) {
     return /^[ATGCRYSWKMBDHVN]*$/.test(seq);
 }
 
+function activeDocument() {
+    return documents.find(
+        doc => doc.id === activeId
+    );
+}
+
+function newId() {
+    return crypto.randomUUID();
+}
+
 // ==========================================================
-// 3. SEQUENCE ANALYSIS
+// 3. WORKSPACE STYLING
 // ==========================================================
 
-function analyze() {
+const workspaceStyle = document.createElement("style");
+
+workspaceStyle.textContent = `
+    #documentTabs {
+        display: flex;
+        align-items: stretch;
+        flex-shrink: 0;
+        overflow-x: auto;
+        background: #dce4ec;
+        border-bottom: 1px solid #cbd5e1;
+        min-height: 36px;
+    }
+
+    .document-tab {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 8px;
+        border-right: 1px solid #cbd5e1;
+        border-top: 3px solid transparent;
+        min-width: 100px;
+        max-width: 240px;
+        flex-shrink: 0;
+    }
+
+    .document-tab.active {
+        background: white;
+        border-top-color: #0d9488;
+    }
+
+    .document-label {
+        background: transparent;
+        border: none;
+        padding: 8px 3px;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        text-align: left;
+        flex: 1;
+    }
+
+    .document-close {
+        background: transparent;
+        border: none;
+        padding: 3px 6px;
+        font-size: 16px;
+        color: #64748b;
+    }
+
+    .document-close:hover {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .document-add {
+        border: none;
+        background: transparent;
+        font-size: 20px;
+        padding: 3px 12px;
+    }
+
+    #sequenceViewer {
+        background: #f8fafc;
+        border: 1px solid #b8c5d1;
+        border-radius: 6px;
+        padding: 15px;
+        min-height: 100px;
+        overflow: auto;
+        font-family: Consolas, monospace;
+        font-size: 14px;
+        line-height: 2;
+        user-select: text;
+    }
+
+    .sequence-row {
+        display: flex;
+        gap: 20px;
+        white-space: pre;
+        width: max-content;
+    }
+
+    .sequence-position {
+        min-width: 65px;
+        text-align: right;
+        color: #64748b;
+        user-select: none;
+    }
+
+    #sequenceModeToolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 10px 0;
+    }
+
+    #sequenceModeToolbar button.selected {
+        background: #0d9488;
+        color: white;
+        border-color: #0d9488;
+    }
+
+    #sequenceList button.current-document {
+        background: #cce8e5;
+        color: #153447;
+        font-weight: bold;
+    }
+
+    #status.status-error {
+        color: #fca5a5 !important;
+    }
+
+    button:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+`;
+
+document.head.append(workspaceStyle);
+
+// ==========================================================
+// 4. CREATE DOCUMENT TAB BAR
+// ==========================================================
+
+const documentTabs = document.createElement("div");
+
+documentTabs.id = "documentTabs";
+
+document.querySelector(".document-header")
+    .before(documentTabs);
+
+// ==========================================================
+// 5. CREATE SEQUENCE VIEW AND EDIT CONTROLS
+// ==========================================================
+
+const editor = $("sequence");
+
+const modeToolbar = document.createElement("div");
+modeToolbar.id = "sequenceModeToolbar";
+
+const viewButton = document.createElement("button");
+viewButton.textContent = "View nucleotides";
+
+const editButton = document.createElement("button");
+editButton.textContent = "Edit nucleotides";
+
+const copyButton = document.createElement("button");
+copyButton.textContent = "Copy sequence";
+
+modeToolbar.append(
+    viewButton,
+    editButton,
+    copyButton
+);
+
+editor.before(modeToolbar);
+
+const viewer = document.createElement("div");
+viewer.id = "sequenceViewer";
+
+editor.after(viewer);
+
+// ==========================================================
+// 6. DOCUMENT MANAGEMENT
+// ==========================================================
+
+function createDocument(record = null) {
+
+    const doc = {
+        id: record ? record.id : newId(),
+
+        name: record
+            ? record.name
+            : "Untitled DNA",
+
+        sequence: record
+            ? record.sequence
+            : "",
+
+        topology: record
+            ? record.topology
+            : "Circular",
+
+        mode: record ? "View" : "Edit",
+
+        workspaceTab: "sequence",
+
+        dirty: false
+    };
+
+    documents.push(doc);
+
+    return doc;
+}
+
+function captureDocument() {
+
+    const doc = activeDocument();
+
+    if (!doc) return;
+
+    const name = $("sequenceName").value;
+    const sequence = getSequence();
+    const topology = $("topology").value;
+
+    if (
+        doc.name !== name ||
+        doc.sequence !== sequence ||
+        doc.topology !== topology
+    ) {
+        doc.dirty = true;
+    }
+
+    doc.name = name;
+    doc.sequence = sequence;
+    doc.topology = topology;
+
+    const currentTab = document.querySelector(
+        ".tabs button.active"
+    );
+
+    if (currentTab) {
+        doc.workspaceTab = currentTab.dataset.tab;
+    }
+}
+
+function activateDocument(id) {
+
+    captureDocument();
+
+    const doc = documents.find(
+        item => item.id === id
+    );
+
+    if (!doc) return;
+
+    activeId = id;
+
+    $("sequenceName").value = doc.name;
+    editor.value = doc.sequence;
+    $("topology").value = doc.topology;
+
+    setMode(doc.mode, false);
+
+    if (typeof showTab === "function") {
+        showTab(doc.workspaceTab);
+    }
+
+    analyze();
+    renderDocumentTabs();
+    renderLibrary();
+    updateControls();
+}
+
+function newSequence() {
+
+    captureDocument();
+
+    const doc = createDocument();
+
+    activateDocument(doc.id);
+
+    status("New DNA document.");
+
+    editor.focus();
+}
+
+function openSavedSequence(record) {
+
+    const existing = documents.find(
+        doc => doc.id === record.id
+    );
+
+    if (existing) {
+        activateDocument(existing.id);
+        return;
+    }
+
+    const doc = createDocument(record);
+
+    activateDocument(doc.id);
+
+    status("Opened " + doc.name);
+}
+
+function closeDocument(id) {
+
+    captureDocument();
+
+    const index = documents.findIndex(
+        doc => doc.id === id
+    );
+
+    if (index === -1) return;
+
+    const doc = documents[index];
+
+    if (doc.dirty) {
+
+        const confirmed = window.confirm(
+            '"' + doc.name + '"' +
+            " has unsaved changes.\n\n" +
+            "Close without saving?"
+        );
+
+        if (!confirmed) return;
+    }
+
+    documents.splice(index, 1);
+
+    if (activeId === id) {
+
+        activeId = null;
+
+        if (documents.length) {
+
+            const next = documents[
+                Math.min(index, documents.length - 1)
+            ];
+
+            activateDocument(next.id);
+
+        } else {
+
+            clearWorkspace();
+        }
+    }
+
+    renderDocumentTabs();
+    renderLibrary();
+
+    status("Document closed.");
+}
+
+function clearWorkspace() {
+
+    activeId = null;
+
+    $("sequenceName").value = "";
+    editor.value = "";
+    $("topology").value = "Circular";
+
+    viewer.replaceChildren();
+    viewer.textContent = "No open DNA document.";
+
+    editor.style.display = "none";
+    viewer.style.display = "block";
+
+    viewButton.classList.remove("selected");
+    editButton.classList.remove("selected");
+
+    analyze();
+    updateControls();
+}
+
+function updateControls() {
+
+    const disabled = !activeDocument();
+
+    [
+        $("sequenceName"),
+        $("topology"),
+        $("saveBtn"),
+        $("exportBtn"),
+        viewButton,
+        editButton,
+        copyButton,
+        editor
+    ].forEach(element => {
+        element.disabled = disabled;
+    });
+}
+
+// ==========================================================
+// 7. RENDER DOCUMENT TABS
+// ==========================================================
+
+function renderDocumentTabs() {
+
+    documentTabs.replaceChildren();
+
+    for (const doc of documents) {
+
+        const tab = document.createElement("div");
+
+        tab.className = "document-tab";
+
+        if (doc.id === activeId) {
+            tab.classList.add("active");
+        }
+
+        const label = document.createElement("button");
+
+        label.className = "document-label";
+
+        label.textContent =
+            (doc.dirty ? "● " : "") +
+            (doc.name || "Untitled DNA");
+
+        label.title = doc.name || "Untitled DNA";
+
+        label.onclick = () => {
+            activateDocument(doc.id);
+        };
+
+        const close = document.createElement("button");
+
+        close.className = "document-close";
+        close.textContent = "×";
+        close.title = "Close document";
+
+        close.onclick = () => {
+            closeDocument(doc.id);
+        };
+
+        tab.append(label, close);
+        documentTabs.append(tab);
+    }
+
+    const add = document.createElement("button");
+
+    add.className = "document-add";
+    add.textContent = "+";
+    add.title = "New DNA document";
+
+    add.onclick = newSequence;
+
+    documentTabs.append(add);
+}
+
+function documentChanged() {
+
+    const doc = activeDocument();
+
+    if (!doc) return;
+
+    doc.name = $("sequenceName").value;
+    doc.sequence = getSequence();
+    doc.topology = $("topology").value;
+
+    doc.dirty = true;
+
+    renderDocumentTabs();
+    analyze();
+}
+
+// ==========================================================
+// 8. VIEW AND EDIT MODES
+// ==========================================================
+
+function setMode(mode, focus = true) {
+
+    const doc = activeDocument();
+
+    if (!doc) return;
+
+    doc.mode = mode;
+
+    const editing = mode === "Edit";
+
+    editor.style.display =
+        editing ? "block" : "none";
+
+    editor.readOnly = !editing;
+
+    viewer.style.display =
+        editing ? "none" : "block";
+
+    viewButton.classList.toggle(
+        "selected", !editing
+    );
+
+    editButton.classList.toggle(
+        "selected", editing
+    );
+
+    if (editing) {
+
+        if (focus) editor.focus();
+
+    } else {
+
+        renderViewer();
+    }
+}
+
+function renderViewer() {
+
+    viewer.replaceChildren();
+
     const seq = getSequence();
 
-    if (!validSequence(seq)) {
-        $("length").textContent = "Invalid";
-        $("gc").textContent = "—";
-        $("composition").replaceChildren();
-        $("dnaMap").replaceChildren();
+    if (!seq.length) {
+
+        viewer.textContent =
+            "No sequence available.";
+
+        return;
+    }
+
+    const basesPerLine = 60;
+
+    const fragment =
+        document.createDocumentFragment();
+
+    for (
+        let i = 0;
+        i < seq.length;
+        i += basesPerLine
+    ) {
+
+        const row = document.createElement("div");
+        row.className = "sequence-row";
+
+        const position =
+            document.createElement("span");
+
+        position.className = "sequence-position";
+        position.textContent = (i + 1).toString();
+
+        const bases =
+            document.createElement("span");
+
+        const line = seq.slice(
+            i,
+            i + basesPerLine
+        );
+
+        // Five bases: one space.
+        // Ten bases: two spaces.
+
+        bases.textContent = line
+            .match(/.{1,10}/g)
+            .map(block => block
+                .match(/.{1,5}/g)
+                .join(" ")
+            )
+            .join("  ");
+
+        row.append(position, bases);
+
+        fragment.append(row);
+    }
+
+    viewer.append(fragment);
+}
+
+viewButton.onclick = () => setMode("View");
+
+editButton.onclick = () => setMode("Edit");
+
+copyButton.onclick = async () => {
+
+    try {
+
+        await navigator.clipboard.writeText(
+            getSequence()
+        );
+
+        status("DNA sequence copied.");
+
+    } catch {
+
+        status("Unable to copy sequence.", true);
+    }
+};
+
+// ==========================================================
+// 9. AUTOMATIC SEQUENCE CLEANING
+// ==========================================================
+
+editor.addEventListener("input", () => {
+
+    const original = editor.value;
+    const cursor = editor.selectionStart;
+
+    const cleaned = cleanDNA(original);
+
+    const newCursor = cleanDNA(
+        original.slice(0, cursor)
+    ).length;
+
+    const removed =
+        original.length - cleaned.length;
+
+    editor.value = cleaned;
+
+    editor.setSelectionRange(
+        newCursor,
+        newCursor
+    );
+
+    documentChanged();
+
+    if (removed > 0) {
 
         status(
-            "Use valid IUPAC DNA codes: " +
-            "A, T, G, C, R, Y, S, W, K, M, B, D, H, V, N.",
+            removed +
+            " unsupported character(s) removed."
+        );
+    }
+});
+
+editor.addEventListener("paste", event => {
+
+    event.preventDefault();
+
+    if (editor.readOnly || editor.disabled) return;
+
+    let pasted = event.clipboardData.getData("text");
+
+    const lines = pasted.split(/\r?\n/);
+
+    const headers = lines.filter(
+        line => line.trim().startsWith(">")
+    );
+
+    if (headers.length > 1) {
+
+        status(
+            "Paste only one FASTA sequence at a time.",
             true
         );
 
         return;
     }
+
+    if (headers.length === 1) {
+
+        pasted = lines.filter(
+            line => !line.trim().startsWith(">")
+        ).join("\n");
+    }
+
+    const cleaned = cleanDNA(pasted);
+
+    if (!cleaned.length) {
+
+        status("No valid nucleotides to paste.", true);
+        return;
+    }
+
+    editor.setRangeText(
+        cleaned,
+        editor.selectionStart,
+        editor.selectionEnd,
+        "end"
+    );
+
+    documentChanged();
+
+    status(
+        "Pasted " + cleaned.length +
+        " nucleotides. " +
+        (pasted.length - cleaned.length) +
+        " unsupported character(s) removed."
+    );
+});
+
+// ==========================================================
+// 10. SEQUENCE ANALYSIS
+// ==========================================================
+
+function analyze() {
+
+    const seq = getSequence();
 
     const counts = {};
 
@@ -102,35 +769,28 @@ function analyze() {
         counts[base]++;
     }
 
-    // Calculate expected GC content using
-    // equal probabilities for possible bases.
-
     let gcTotal = 0;
+    let ambiguousCount = 0;
 
     for (const base of Object.keys(counts)) {
+
         const possibilities = nucleotideCodes[base];
 
         const gcBases = [...possibilities].filter(
             b => b === "G" || b === "C"
         ).length;
 
-        const gcWeight = gcBases / possibilities.length;
+        gcTotal += counts[base] *
+            gcBases / possibilities.length;
 
-        gcTotal += counts[base] * gcWeight;
+        if (possibilities.length > 1) {
+            ambiguousCount += counts[base];
+        }
     }
 
     const gc = seq.length
         ? gcTotal / seq.length * 100
         : 0;
-
-    // Count ambiguous nucleotide positions.
-
-    const ambiguousCount = [...seq].filter(
-        base => nucleotideCodes[base].length > 1
-    ).length;
-
-    // S and W are ambiguous, but their GC
-    // contributions are known exactly.
 
     const uncertainGC = /[RYKMBDHVN]/.test(seq);
 
@@ -138,39 +798,46 @@ function analyze() {
         seq.length.toLocaleString() + " bp";
 
     $("gc").textContent = seq.length
-        ? (uncertainGC ? "≈ " : "") + gc.toFixed(2) + "%"
+        ? (uncertainGC ? "≈ " : "") +
+          gc.toFixed(2) + "%"
         : "0%";
 
     $("gc").title = uncertainGC
         ? "Estimated GC content assuming equal probabilities."
         : "GC content";
 
-    // Display nucleotide composition.
-
     $("composition").replaceChildren();
 
-for (const base of Object.keys(counts)) {
+    for (const base of Object.keys(counts)) {
 
-    // Hide ambiguous nucleotides with zero counts.
-    if (!"ATGC".includes(base) && counts[base] === 0) {
-        continue;
-    }
+        // Hide unused ambiguous nucleotides.
 
-    const item = document.createElement("div");
+        if (
+            !"ATGC".includes(base) &&
+            counts[base] === 0
+        ) {
+            continue;
+        }
+
+        const item = document.createElement("div");
         item.className = "nucleotide";
 
-        item.title =
-            base + " = " +
+        item.title = base + " = " +
             nucleotideCodes[base].split("").join(", ");
 
-        const letter = document.createElement("strong");
+        const letter =
+            document.createElement("strong");
+
         letter.textContent = base;
         letter.style.color = nucleotideColors[base];
 
         const count = document.createElement("p");
-        count.textContent = counts[base].toLocaleString();
 
-        const percent = document.createElement("small");
+        count.textContent =
+            counts[base].toLocaleString();
+
+        const percent =
+            document.createElement("small");
 
         percent.textContent = (
             seq.length
@@ -179,14 +846,26 @@ for (const base of Object.keys(counts)) {
         ).toFixed(1) + "%";
 
         item.append(letter, count, percent);
+
         $("composition").append(item);
     }
 
     drawMap(seq.length);
 
-    if (!seq.length) {
+    if (activeDocument()?.mode === "View") {
+        renderViewer();
+    }
+
+    if (!activeDocument()) {
+
+        status("No open document.");
+
+    } else if (!seq.length) {
+
         status("Enter a sequence.");
+
     } else if (ambiguousCount > 0) {
+
         status(
             "Valid DNA sequence | " +
             ambiguousCount.toLocaleString() +
@@ -195,16 +874,19 @@ for (const base of Object.keys(counts)) {
                 .toFixed(2) +
             "% ambiguous"
         );
+
     } else {
+
         status("Valid DNA sequence");
     }
 }
 
 // ==========================================================
-// 4. SVG DRAWING HELPER
+// 11. DNA MAP DRAWING
 // ==========================================================
 
 function svgElement(tag, attributes, text) {
+
     const element = document.createElementNS(
         "http://www.w3.org/2000/svg",
         tag
@@ -221,11 +903,8 @@ function svgElement(tag, attributes, text) {
     $("dnaMap").append(element);
 }
 
-// ==========================================================
-// 5. CIRCULAR AND LINEAR DNA MAPS
-// ==========================================================
-
 function drawMap(length) {
+
     $("dnaMap").replaceChildren();
 
     if (!length) return;
@@ -239,6 +918,7 @@ function drawMap(length) {
     if (circular) {
 
         for (const radius of [105, 98]) {
+
             svgElement("circle", {
                 cx: 250,
                 cy: 150,
@@ -250,6 +930,7 @@ function drawMap(length) {
         }
 
         for (let i = 0; i < 4; i++) {
+
             const angle = i * Math.PI / 2;
 
             svgElement("line", {
@@ -271,6 +952,7 @@ function drawMap(length) {
     } else {
 
         for (const y of [145, 151]) {
+
             svgElement("line", {
                 x1: 40,
                 y1: y,
@@ -311,25 +993,26 @@ function drawMap(length) {
 }
 
 // ==========================================================
-// 6. LOCAL SEQUENCE LIBRARY
+// 12. SAVED SEQUENCE EXPLORER
 // ==========================================================
 
 function renderLibrary() {
+
     $("sequenceList").replaceChildren();
 
     for (const record of library) {
+
         const button = document.createElement("button");
 
         button.textContent = record.name;
+        button.title = record.name;
+
+        if (record.id === activeId) {
+            button.classList.add("current-document");
+        }
 
         button.onclick = () => {
-            activeId = record.id;
-
-            $("sequenceName").value = record.name;
-            $("sequence").value = record.sequence;
-            $("topology").value = record.topology;
-
-            analyze();
+            openSavedSequence(record);
         };
 
         $("sequenceList").append(button);
@@ -337,51 +1020,64 @@ function renderLibrary() {
 }
 
 // ==========================================================
-// 7. SAVE SEQUENCE
+// 13. SAVE ACTIVE DOCUMENT
 // ==========================================================
 
 function saveSequence() {
-    const seq = getSequence();
 
-    if (!seq || !validSequence(seq)) {
+    captureDocument();
+
+    const doc = activeDocument();
+
+    if (!doc) return;
+
+    if (!doc.sequence || !validSequence(doc.sequence)) {
+
         status(
             "Enter a valid sequence before saving.",
             true
         );
+
         return;
     }
 
+    doc.name = doc.name.trim() || "Untitled DNA";
+
     const record = {
-        id: activeId || crypto.randomUUID(),
-
-        name: $("sequenceName").value.trim()
-            || "Untitled DNA",
-
-        sequence: seq,
-
-        topology: $("topology").value
+        id: doc.id,
+        name: doc.name,
+        sequence: doc.sequence,
+        topology: doc.topology
     };
 
     const next = library.filter(
-        r => r.id !== record.id
+        item => item.id !== record.id
     );
 
     next.push(record);
 
     try {
+
         localStorage.setItem(
             storageKey,
             JSON.stringify(next)
         );
 
         library = next;
-        activeId = record.id;
 
+        doc.dirty = false;
+
+        $("sequenceName").value = doc.name;
+
+        setMode("View");
+
+        renderDocumentTabs();
         renderLibrary();
 
         status("Saved in this browser.");
 
     } catch {
+
         status(
             "Unable to save. Export your sequence instead.",
             true
@@ -390,33 +1086,27 @@ function saveSequence() {
 }
 
 // ==========================================================
-// 8. CREATE NEW SEQUENCE
-// ==========================================================
-
-function newSequence() {
-    activeId = null;
-
-    $("sequenceName").value = "Untitled DNA";
-    $("sequence").value = "";
-    $("topology").value = "Circular";
-
-    analyze();
-}
-
-// ==========================================================
-// 9. EXPORT FASTA
+// 14. EXPORT ACTIVE DOCUMENT AS FASTA
 // ==========================================================
 
 function exportFasta() {
-    const seq = getSequence();
+
+    const doc = activeDocument();
+
+    if (!doc) return;
+
+    captureDocument();
+
+    const seq = doc.sequence;
 
     if (!seq || !validSequence(seq)) {
+
         status("Enter a valid sequence first.", true);
         return;
     }
 
     const name = (
-        $("sequenceName").value || "Untitled DNA"
+        doc.name || "Untitled DNA"
     ).replace(/[\r\n]/g, " ");
 
     const fasta =
@@ -430,6 +1120,7 @@ function exportFasta() {
     );
 
     const url = URL.createObjectURL(blob);
+
     const link = document.createElement("a");
 
     link.href = url;
@@ -445,87 +1136,121 @@ function exportFasta() {
         1000
     );
 
-    status("FASTA file exported.");
+    status("FASTA export requested.");
 }
 
 // ==========================================================
-// 10. IMPORT FASTA OR TEXT FILE
+// 15. IMPORT FILES INTO NEW DOCUMENT TABS
 // ==========================================================
+
+$("fileInput").multiple = true;
 
 $("fileInput").addEventListener(
     "change",
     async event => {
 
-        const file = event.target.files[0];
+        const files = Array.from(
+            event.target.files
+        );
 
-        if (!file) return;
+        if (!files.length) return;
 
-        try {
-            const lines = (await file.text())
-                .trim()
-                .split(/\r?\n/);
+        const errors = [];
+        let imported = 0;
 
-            const headers = lines.filter(
-                line => line.startsWith(">")
+        for (const file of files) {
+
+            try {
+
+                const lines = (await file.text())
+                    .trim()
+                    .split(/\r?\n/);
+
+                const headers = lines.filter(
+                    line => line.trim().startsWith(">")
+                );
+
+                if (headers.length > 1) {
+
+                    throw new Error(
+                        "Only single-sequence FASTA is supported."
+                    );
+                }
+
+                let name = file.name;
+
+                if (lines[0].trim().startsWith(">")) {
+
+                    name = lines.shift()
+                        .trim()
+                        .slice(1)
+                        .trim() || file.name;
+                }
+
+                const seq = lines.join("")
+                    .replace(/\s/g, "")
+                    .toUpperCase();
+
+                if (!seq || !validSequence(seq)) {
+
+                    throw new Error(
+                        "Invalid or unsupported DNA sequence."
+                    );
+                }
+
+                captureDocument();
+
+                const doc = createDocument();
+
+                doc.name = name;
+                doc.sequence = seq;
+                doc.topology = "Linear";
+                doc.mode = "View";
+                doc.dirty = true;
+
+                activateDocument(doc.id);
+
+                imported++;
+
+            } catch (error) {
+
+                errors.push(
+                    file.name + ": " + error.message
+                );
+            }
+        }
+
+        event.target.value = "";
+
+        if (errors.length) {
+
+            status(
+                imported + " file(s) imported. " +
+                errors.join(" | "),
+                true
             );
 
-            if (headers.length > 1) {
-                throw new Error(
-                    "Only single-sequence FASTA is supported."
-                );
-            }
+        } else {
 
-            let name = file.name;
-
-            if (lines[0].startsWith(">")) {
-                name = lines.shift().slice(1).trim()
-                    || file.name;
-            }
-
-            const seq = lines
-                .join("")
-                .replace(/\s/g, "")
-                .toUpperCase();
-
-            if (!seq || !validSequence(seq)) {
-                throw new Error(
-                    "Invalid or unsupported DNA sequence."
-                );
-            }
-
-            activeId = null;
-
-            $("sequenceName").value = name;
-            $("sequence").value = seq;
-            $("topology").value = "Linear";
-
-            analyze();
-
-            status("File imported successfully.");
-
-        } catch (error) {
-            status(error.message, true);
-
-        } finally {
-            event.target.value = "";
+            status(
+                imported + " file(s) imported successfully."
+            );
         }
     }
 );
 
 // ==========================================================
-// 11. EVENT LISTENERS
+// 16. EVENT LISTENERS
 // ==========================================================
 
-$("sequence").addEventListener(
-    "input", analyze
-);
-
 $("sequenceName").addEventListener(
-    "input", analyze
+    "input",
+    documentChanged
 );
 
 $("topology").addEventListener(
-    "change", analyze
+    "change",
+    documentChanged
 );
 
 $("newBtn").onclick = newSequence;
@@ -538,11 +1263,71 @@ $("importBtn").onclick = () => {
     $("fileInput").click();
 };
 
+// Keep the current workspace tab for each document.
+
+document.querySelectorAll("[data-tab]")
+    .forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            const doc = activeDocument();
+
+            if (doc) {
+                doc.workspaceTab = button.dataset.tab;
+            }
+        });
+    });
+
 // ==========================================================
-// 12. LOAD PREVIOUSLY SAVED SEQUENCES
+// 17. KEYBOARD SHORTCUTS
+// ==========================================================
+
+document.addEventListener("keydown", event => {
+
+    if (!(event.ctrlKey || event.metaKey)) return;
+
+    const key = event.key.toLowerCase();
+
+    if (key === "s") {
+
+        event.preventDefault();
+        saveSequence();
+    }
+
+    if (key === "o") {
+
+        event.preventDefault();
+        $("fileInput").click();
+    }
+
+    if (event.altKey && key === "n") {
+
+        event.preventDefault();
+        newSequence();
+    }
+});
+
+// ==========================================================
+// 18. UNSAVED CHANGES PROTECTION
+// ==========================================================
+
+window.addEventListener("beforeunload", event => {
+
+    captureDocument();
+
+    if (documents.some(doc => doc.dirty)) {
+
+        event.preventDefault();
+        event.returnValue = "";
+    }
+});
+
+// ==========================================================
+// 19. LOAD EXISTING SAVED SEQUENCES
 // ==========================================================
 
 try {
+
     library = JSON.parse(
         localStorage.getItem(storageKey) || "[]"
     );
@@ -552,392 +1337,65 @@ try {
     }
 
 } catch {
+
     library = [];
 }
 
 // ==========================================================
-// 13. INITIALIZE APPLICATION
+// 20. UPDATE VERSION AND STATUS DISPLAY
+// ==========================================================
+
+const versionLabel =
+    document.querySelector(".version");
+
+if (versionLabel) {
+    versionLabel.textContent = "v0.2.1";
+}
+
+const footerVersion =
+    document.querySelector("footer span:last-child");
+
+if (footerVersion) {
+    footerVersion.textContent = "PlasmidLab v0.2.1";
+}
+
+const statusObserver = new MutationObserver(() => {
+
+    $("status").classList.toggle(
+        "status-error",
+        $("status").style.color === "rgb(252, 165, 165)"
+    );
+});
+
+statusObserver.observe($("status"), {
+    attributes: true,
+    attributeFilter: ["style"]
+});
+
+// ==========================================================
+// 21. INITIALIZE APPLICATION
 // ==========================================================
 
 renderLibrary();
-analyze();
+newSequence();
 
-// ==========================================================
-// END OF PLASMIDLAB v0.1.1
-// ==========================================================
+// Preserve each document's workspace tab when opening
+// it from the Explorer, overriding the older HTML listener.
 
-// ==========================================================
-// PLASMIDLAB v0.1.2
-// Automatic cleaning and nucleotide viewing modes
-// ==========================================================
+$("sequenceList").addEventListener("click", event => {
 
-(function () {
+    if (!event.target.closest("button")) return;
 
-    const editor = $("sequence");
-    let currentMode = "Edit";
+    const doc = activeDocument();
 
-    // ------------------------------------------------------
-    // 1. Automatic sequence cleaning
-    // ------------------------------------------------------
+    if (doc && typeof showTab === "function") {
 
-    function cleanDNA(value) {
-        return value
-            .toUpperCase()
-            .replace(/[^ATGCRYSWKMBDHVN]/g, "");
+        const tab = doc.workspaceTab;
+
+        queueMicrotask(() => showTab(tab));
     }
-
-    editor.addEventListener("input", function () {
-
-        const original = editor.value;
-        const cursor = editor.selectionStart;
-
-        const cleaned = cleanDNA(original);
-
-        const newCursor = cleanDNA(
-            original.slice(0, cursor)
-        ).length;
-
-        const removed = original.length - cleaned.length;
-
-        editor.value = cleaned;
-
-        editor.setSelectionRange(
-            newCursor,
-            newCursor
-        );
-
-        analyze();
-
-        if (removed > 0) {
-            status(
-                removed +
-                " unsupported character(s) removed."
-            );
-        }
-
-    });
-
-    // Handle pasted FASTA headers separately.
-
-    editor.addEventListener("paste", function (event) {
-
-        event.preventDefault();
-
-        let pasted = event.clipboardData.getData("text");
-
-        const lines = pasted.split(/\r?\n/);
-
-        const headers = lines.filter(
-            line => line.trim().startsWith(">")
-        );
-
-        if (headers.length > 1) {
-            status(
-                "Paste only one FASTA sequence at a time.",
-                true
-            );
-            return;
-        }
-
-        if (headers.length === 1) {
-            pasted = lines.filter(
-                line => !line.trim().startsWith(">")
-            ).join("\n");
-        }
-
-        const start = editor.selectionStart;
-        const end = editor.selectionEnd;
-
-        const cleaned = cleanDNA(pasted);
-
-        editor.setRangeText(
-            cleaned,
-            start,
-            end,
-            "end"
-        );
-
-        analyze();
-
-        const removed = pasted.length - cleaned.length;
-
-        status(
-            "Pasted " + cleaned.length +
-            " nucleotides. " + removed +
-            " unsupported character(s) removed."
-        );
-
-    });
-
-    // ------------------------------------------------------
-    // 2. Create mode toolbar
-    // ------------------------------------------------------
-
-    const toolbar = document.createElement("div");
-
-    toolbar.style.cssText = `
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin: 10px 0;
-    `;
-
-    const viewButton = document.createElement("button");
-    viewButton.textContent = "View nucleotides";
-
-    const editButton = document.createElement("button");
-    editButton.textContent = "Edit nucleotides";
-
-    const copyButton = document.createElement("button");
-    copyButton.textContent = "Copy sequence";
-
-    toolbar.append(
-        viewButton,
-        editButton,
-        copyButton
-    );
-
-    editor.before(toolbar);
-
-    // ------------------------------------------------------
-    // 3. Create numbered sequence viewer
-    // ------------------------------------------------------
-
-    const viewer = document.createElement("div");
-
-    viewer.style.cssText = `
-        background: #f8fafc;
-        border: 1px solid #b8c5d1;
-        border-radius: 6px;
-        padding: 15px;
-        min-height: 100px;
-        max-height: 400px;
-        overflow: auto;
-        font-family: monospace;
-        font-size: 14px;
-        line-height: 2;
-        user-select: text;
-    `;
-
-    editor.after(viewer);
-
-    function renderViewer() {
-
-        viewer.replaceChildren();
-
-        const seq = cleanDNA(editor.value);
-
-        if (!seq.length) {
-            viewer.textContent = "No sequence available.";
-            return;
-        }
-
-        const basesPerLine = 60;
-        const fragment = document.createDocumentFragment();
-
-        for (
-            let i = 0;
-            i < seq.length;
-            i += basesPerLine
-        ) {
-
-            const row = document.createElement("div");
-
-            row.style.cssText = `
-                display: flex;
-                gap: 20px;
-                white-space: nowrap;
-            `;
-
-            const position = document.createElement("span");
-
-            position.textContent = (i + 1).toString();
-
-            position.style.cssText = `
-                min-width: 65px;
-                text-align: right;
-                color: #64748b;
-                user-select: none;
-            `;
-
-            const bases = document.createElement("span");
-
-            const line = seq.slice(
-                i,
-                i + basesPerLine
-            );
-
-bases.textContent = line
-    .match(/.{1,10}/g)
-    .map(block => block
-        .match(/.{1,5}/g)
-        .join(" ")
-    )
-    .join("  ");
-
-            bases.style.color = "#243447";
-
-            row.append(position, bases);
-            fragment.append(row);
-        }
-
-        viewer.append(fragment);
-    }
-
-    // ------------------------------------------------------
-    // 4. Switch between View and Edit modes
-    // ------------------------------------------------------
-
-    function setMode(mode) {
-
-        currentMode = mode;
-
-        const editing = mode === "Edit";
-
-        editor.style.display =
-            editing ? "block" : "none";
-
-        editor.readOnly = !editing;
-
-        viewer.style.display =
-            editing ? "none" : "block";
-
-        viewButton.style.background =
-            editing ? "white" : "#0d9488";
-
-        viewButton.style.color =
-            editing ? "#243447" : "white";
-
-        editButton.style.background =
-            editing ? "#0d9488" : "white";
-
-        editButton.style.color =
-            editing ? "white" : "#243447";
-
-        if (editing) {
-            editor.focus();
-        } else {
-            renderViewer();
-        }
-    }
-
-    viewButton.onclick = function () {
-        setMode("View");
-    };
-
-    editButton.onclick = function () {
-        setMode("Edit");
-    };
-
-    // ------------------------------------------------------
-    // 5. Copy nucleotide sequence
-    // ------------------------------------------------------
-
-    copyButton.onclick = async function () {
-
-        try {
-            await navigator.clipboard.writeText(
-                cleanDNA(editor.value)
-            );
-
-            status("DNA sequence copied.");
-
-        } catch {
-            status("Unable to copy sequence.", true);
-        }
-    };
-
-    // ------------------------------------------------------
-    // 6. Integrate with existing buttons
-    // ------------------------------------------------------
-
-    const originalNew = $("newBtn").onclick;
-
-    $("newBtn").onclick = function () {
-        originalNew();
-        setMode("Edit");
-    };
-
-    const originalSave = $("saveBtn").onclick;
-
-    $("saveBtn").onclick = function () {
-        originalSave();
-
-        if (
-            activeId &&
-            $("status").textContent ===
-                "Saved in this browser."
-        ) {
-            setMode("View");
-        }
-    };
-
-    // Open saved sequences in View mode.
-
-    $("sequenceList").addEventListener(
-        "click",
-        function (event) {
-
-            if (event.target.closest("button")) {
-                setMode("View");
-            }
-
-        }
-    );
-
-    // Update the viewer after successful file import.
-
-    $("fileInput").addEventListener(
-        "change",
-        function (event) {
-
-            const file = event.target.files[0];
-
-            if (!file) return;
-
-            const observer = new MutationObserver(
-                function () {
-
-                    const message =
-                        $("status").textContent;
-
-                    if (
-                        message ===
-                        "File imported successfully."
-                    ) {
-                        setMode("View");
-                        observer.disconnect();
-                    } else if (
-                        $("status").style.color ===
-                        "rgb(220, 38, 38)"
-                    ) {
-                        observer.disconnect();
-                    }
-                }
-            );
-
-            observer.observe($("status"), {
-                childList: true,
-                characterData: true,
-                subtree: true
-            });
-
-            setTimeout(
-                () => observer.disconnect(),
-                30000
-            );
-        }
-    );
-
-    // ------------------------------------------------------
-    // 7. Initialize
-    // ------------------------------------------------------
-
-    setMode("Edit");
-
-})();
+});
 
 // ==========================================================
-// END OF VERSION 0.1.2 MODULE
+// END OF PLASMIDLAB v0.2.1
 // ==========================================================
