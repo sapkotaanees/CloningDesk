@@ -3,79 +3,218 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
     <title>PlasmidLab</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-<header>
-    <h1>PlasmidLab</h1>
-    <span>Version 0.1</span>
+<header class="titlebar">
+    <div class="brand">PlasmidLab</div>
+    <span class="version">v0.2.0</span>
 </header>
 
-<nav>
-    <button id="newBtn">New sequence</button>
+<nav class="toolbar">
+    <button id="newBtn">＋ New</button>
     <button id="importBtn">Import</button>
     <button id="saveBtn">Save</button>
     <button id="exportBtn">Export FASTA</button>
+
     <input type="file" id="fileInput"
            accept=".fa,.fasta,.fna,.txt" hidden>
 </nav>
 
 <div class="workspace">
 
-    <aside>
-        <h3>My Sequences</h3>
+    <!-- LEFT ACTIVITY BAR -->
+
+    <div class="activity-bar">
+        <button id="toggleExplorer"
+                title="Toggle sequence explorer">▤</button>
+
+        <button data-tab="map"
+                title="Map">◎</button>
+
+        <button data-tab="sequence"
+                title="Sequence">≡</button>
+
+        <button data-tab="features"
+                title="Features">⚑</button>
+
+        <button id="toggleProperties"
+                title="Toggle properties">⚙</button>
+    </div>
+
+    <!-- SEQUENCE EXPLORER -->
+
+    <aside id="explorer">
+        <h3>EXPLORER</h3>
+        <div class="section-heading">My Sequences</div>
         <div id="sequenceList"></div>
     </aside>
 
-    <main>
-        <section class="panel">
-            <label>Sequence name</label>
-            <input id="sequenceName" value="Untitled DNA">
+    <!-- CENTRAL WORKSPACE -->
 
+    <main>
+
+        <div class="document-header">
+            <input id="sequenceName"
+                   value="Untitled DNA"
+                   aria-label="Sequence name">
+        </div>
+
+        <div class="tabs">
+            <button data-tab="map">Map</button>
+            <button data-tab="sequence">Sequence</button>
+            <button data-tab="features">Features</button>
+            <button data-tab="enzymes">Enzymes</button>
+        </div>
+
+        <section id="mapTab" class="tab-content" hidden>
+
+            <div class="panel-heading">
+                <h3>DNA Map</h3>
+            </div>
+
+            <svg id="dnaMap"
+                 viewBox="0 0 500 300"></svg>
+
+        </section>
+
+        <section id="sequenceTab" class="tab-content">
+
+            <div class="panel-heading">
+                <h3>Nucleotide Sequence</h3>
+            </div>
+
+            <textarea id="sequence"
+                placeholder="Paste your DNA sequence here..."
+                spellcheck="false"></textarea>
+
+        </section>
+
+        <section id="featuresTab"
+                 class="tab-content" hidden>
+
+            <h3>Feature Annotations</h3>
+            <p class="placeholder">
+                Feature annotations will be available
+                in a future version.
+            </p>
+
+        </section>
+
+        <section id="enzymesTab"
+                 class="tab-content" hidden>
+
+            <h3>Restriction Enzymes</h3>
+            <p class="placeholder">
+                This workspace is reserved for
+                future development.
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- RIGHT PROPERTIES SIDEBAR -->
+
+    <aside id="properties">
+
+        <h3>PROPERTIES</h3>
+
+        <div class="property">
+            <label>Sequence length</label>
+            <strong id="length">0 bp</strong>
+        </div>
+
+        <div class="property">
+            <label>GC content</label>
+            <strong id="gc">0%</strong>
+        </div>
+
+        <div class="property">
             <label>DNA topology</label>
             <select id="topology">
                 <option>Circular</option>
                 <option>Linear</option>
             </select>
+        </div>
 
-            <label>DNA sequence</label>
-            <textarea id="sequence"
-                placeholder="Paste your DNA sequence here..."
-                spellcheck="false"></textarea>
+        <div class="property">
+            <label>Molecule</label>
+            <strong>DNA</strong>
+        </div>
 
-            <p id="status" role="status"></p>
-        </section>
-
-        <section class="statistics">
-            <div class="panel">
-                Length
-                <h2 id="length">0 bp</h2>
-            </div>
-            <div class="panel">
-                GC Content
-                <h2 id="gc">0%</h2>
-            </div>
-        </section>
-
-        <section class="panel">
-            <h3>DNA Map</h3>
-            <svg id="dnaMap" viewBox="0 0 500 300"></svg>
-        </section>
-
-        <section class="panel">
-            <h3>Nucleotide Composition</h3>
+        <div class="composition-panel">
+            <h3>NUCLEOTIDE COMPOSITION</h3>
             <div id="composition"></div>
-        </section>
-    </main>
+        </div>
+
+    </aside>
+
 </div>
 
+<!-- BOTTOM STATUS BAR -->
+
 <footer>
-    PlasmidLab v0.1 | Developed by Anish Sapkota
+    <span id="status" role="status">Ready</span>
+    <span>PlasmidLab v0.2.0</span>
 </footer>
 
 <script src="script.js"></script>
+
+<script>
+    function showTab(tab) {
+        document.querySelectorAll(".tab-content")
+            .forEach(panel => {
+                panel.hidden = panel.id !== tab + "Tab";
+            });
+
+        document.querySelectorAll("[data-tab]")
+            .forEach(button => {
+                button.classList.toggle(
+                    "active",
+                    button.dataset.tab === tab
+                );
+            });
+    }
+
+    document.querySelectorAll("[data-tab]")
+        .forEach(button => {
+            button.addEventListener("click", () => {
+                showTab(button.dataset.tab);
+            });
+        });
+
+    document.getElementById("toggleExplorer")
+        .addEventListener("click", () => {
+            document.querySelector(".workspace")
+                .classList.toggle("hide-explorer");
+        });
+
+    document.getElementById("toggleProperties")
+        .addEventListener("click", () => {
+            document.querySelector(".workspace")
+                .classList.toggle("hide-properties");
+        });
+
+    document.getElementById("newBtn")
+        .addEventListener("click", () => {
+            showTab("sequence");
+        });
+
+    document.getElementById("sequenceList")
+        .addEventListener("click", event => {
+            if (event.target.closest("button")) {
+                showTab("sequence");
+            }
+        });
+
+    showTab("sequence");
+</script>
+
 </body>
 </html>
