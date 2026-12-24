@@ -18,23 +18,29 @@
 
 <body>
 
+<!-- TITLE BAR -->
+
 <header class="titlebar">
 
     <div class="brand">PlasmidLab</div>
 
-    <span class="version">v0.2.3</span>
+    <span class="version">v0.2.5</span>
 
 </header>
 
+<!-- COMPACT MENU BAR -->
+
 <nav class="toolbar">
 
-    <button id="newBtn">＋ New</button>
+    <!-- Existing controls retained for compatibility -->
 
-    <button id="importBtn">Import</button>
+    <button id="newBtn" hidden>New</button>
 
-    <button id="saveBtn">Save</button>
+    <button id="importBtn" hidden>Import</button>
 
-    <button id="exportBtn">Export FASTA</button>
+    <button id="saveBtn" hidden>Save</button>
+
+    <button id="exportBtn" hidden>Export FASTA</button>
 
     <input type="file"
            id="fileInput"
@@ -44,46 +50,41 @@
 
 </nav>
 
+<!-- MAIN WORKSPACE -->
+
 <div class="workspace">
 
-    <!-- ACTIVITY BAR -->
+    <!-- Legacy activity controls retained -->
 
-    <div class="activity-bar">
+    <div class="activity-bar" hidden>
 
-        <button id="toggleExplorer"
-                title="Toggle sequence explorer">▤</button>
+        <button id="toggleExplorer">Explorer</button>
 
-        <button data-tab="map"
-                title="Map">◎</button>
-
-        <button data-tab="sequence"
-                title="Sequence">≡</button>
-
-        <button data-tab="features"
-                title="Features">⚑</button>
-
-        <button id="toggleProperties"
-                title="Toggle properties">⚙</button>
+        <button id="toggleProperties">Properties</button>
 
     </div>
 
-    <!-- LEFT EXPLORER -->
+    <!-- LEFT SEQUENCE EXPLORER -->
 
     <aside id="explorer">
 
         <h3>EXPLORER</h3>
 
         <div class="section-heading">
+
             My Sequences
+
         </div>
 
         <div id="sequenceList"></div>
 
     </aside>
 
-    <!-- CENTRAL WORKSPACE -->
+    <!-- CENTRAL DOCUMENT WORKSPACE -->
 
     <main>
+
+        <!-- Document name retained internally -->
 
         <div class="document-header">
 
@@ -92,6 +93,8 @@
                    aria-label="Sequence name">
 
         </div>
+
+        <!-- WORKSPACE NAVIGATION -->
 
         <div class="tabs">
 
@@ -113,7 +116,7 @@
 
         </div>
 
-        <!-- MAP TAB -->
+        <!-- MAP WORKSPACE -->
 
         <section id="mapTab"
                  class="tab-content"
@@ -130,7 +133,7 @@
 
         </section>
 
-        <!-- SEQUENCE TAB -->
+        <!-- SEQUENCE WORKSPACE -->
 
         <section id="sequenceTab"
                  class="tab-content">
@@ -147,7 +150,7 @@
 
         </section>
 
-        <!-- FEATURES TAB -->
+        <!-- FEATURE WORKSPACE -->
 
         <section id="featuresTab"
                  class="tab-content"
@@ -156,13 +159,15 @@
             <h3>Feature Annotations</h3>
 
             <p class="placeholder">
+
                 Feature annotations will be available
                 in a future version.
+
             </p>
 
         </section>
 
-        <!-- ENZYMES TAB -->
+        <!-- ENZYME WORKSPACE -->
 
         <section id="enzymesTab"
                  class="tab-content"
@@ -171,15 +176,19 @@
             <h3>Restriction Enzymes</h3>
 
             <p class="placeholder">
+
                 This workspace is reserved for
                 future development.
+
             </p>
 
         </section>
 
     </main>
 
-    <!-- RIGHT PROPERTIES PANEL -->
+    <!-- PROPERTIES PANEL -->
+
+    <!-- interface.js moves this panel to the bottom -->
 
     <aside id="properties">
 
@@ -235,15 +244,17 @@
 
 </div>
 
-<!-- STATUS BAR -->
+<!-- BOTTOM STATUS BAR -->
 
 <footer>
 
     <span id="status" role="status">
+
         Ready
+
     </span>
 
-    <span>PlasmidLab v0.2.3</span>
+    <span>PlasmidLab v0.2.5</span>
 
 </footer>
 
@@ -283,25 +294,22 @@
 
 </script>
 
-
-<!-- CORE DNA AND DOCUMENT MANAGEMENT -->
+<!-- CORE DOCUMENT MANAGEMENT -->
 
 <script src="script.js?v=0.2.1"></script>
 
-<!-- WORKSPACE LAYOUT MANAGEMENT -->
+<!-- ADVANCED SEQUENCE VIEWER -->
 
-<script src="layout.js?v=0.2.2"></script>
-
-<!-- ADVANCED SEQUENCE VISUALIZATION -->
-
-<script src="sequence-view.js?v=0.2.3.1"></script>
+<script src="sequence-view.js?v=0.2.3.2"></script>
 
 <!-- NUCLEOTIDE SELECTION -->
 
-<script src="selection.js?v=0.2.4"></script>
+<script src="selection.js?v=0.2.4.1"></script>
 
-</body>
-</html>
+<!-- COMPACT INTERFACE MANAGER -->
+
+<script src="interface.js?v=0.2.5"></script>
+
 </body>
 
 </html>
