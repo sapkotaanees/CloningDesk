@@ -1,8 +1,11 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
 
@@ -10,20 +13,27 @@
 
     <link rel="stylesheet"
           href="style.css?v=0.2.0">
+
 </head>
 
 <body>
 
 <header class="titlebar">
+
     <div class="brand">PlasmidLab</div>
-    <span class="version">v0.2.2</span>
+
+    <span class="version">v0.2.3</span>
+
 </header>
 
 <nav class="toolbar">
 
     <button id="newBtn">＋ New</button>
+
     <button id="importBtn">Import</button>
+
     <button id="saveBtn">Save</button>
+
     <button id="exportBtn">Export FASTA</button>
 
     <input type="file"
@@ -85,7 +95,9 @@
 
         <div class="tabs">
 
-            <button data-tab="map">Map</button>
+            <button data-tab="map">
+                Map
+            </button>
 
             <button data-tab="sequence">
                 Sequence
@@ -108,7 +120,9 @@
                  hidden>
 
             <div class="panel-heading">
+
                 <h3>DNA Map</h3>
+
             </div>
 
             <svg id="dnaMap"
@@ -122,7 +136,9 @@
                  class="tab-content">
 
             <div class="panel-heading">
+
                 <h3>Nucleotide Sequence</h3>
+
             </div>
 
             <textarea id="sequence"
@@ -192,6 +208,7 @@
             <select id="topology">
 
                 <option>Circular</option>
+
                 <option>Linear</option>
 
             </select>
@@ -226,7 +243,7 @@
         Ready
     </span>
 
-    <span>PlasmidLab v0.2.2</span>
+    <span>PlasmidLab v0.2.3</span>
 
 </footer>
 
@@ -266,7 +283,7 @@
 
 </script>
 
-<!-- DNA AND DOCUMENT MANAGEMENT -->
+<!-- CORE DNA AND DOCUMENT MANAGEMENT -->
 
 <script src="script.js?v=0.2.1"></script>
 
@@ -274,5 +291,10 @@
 
 <script src="layout.js?v=0.2.2"></script>
 
+<!-- ADVANCED SEQUENCE VISUALIZATION -->
+
+<script src="sequence-view.js?v=0.2.3"></script>
+
 </body>
+
 </html>
