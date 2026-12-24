@@ -524,28 +524,93 @@
     // ======================================================
     // 8. FORMAT NUCLEOTIDES AND BACKBONE
     // ======================================================
-// One space after five bases.
-// Two spaces after ten bases.
 
-if (i > 0 && i % 5 === 0) {
+    function makeBases(
+        sequence,
+        start,
+        type,
+        settings
+    ) {
 
-    const space =
-        document.createElement("span");
+        const container =
+            document.createElement("span");
 
-    space.className = "dna-space";
+        container.className = "dna-bases";
 
-    if (i % 10 === 0) {
+        if (type === "complement") {
 
-        space.classList.add("wide");
-        space.textContent = "  ";
+            container.classList.add(
+                "dna-complement"
+            );
+        }
 
-    } else {
+        if (type === "connection") {
 
-        space.textContent = " ";
+            container.classList.add(
+                "dna-connection"
+            );
+
+            container.setAttribute(
+                "aria-hidden",
+                "true"
+            );
+        }
+
+        for (let i = 0; i < sequence.length; i++) {
+
+            const original = sequence[i];
+
+            let base = original;
+
+            if (type === "complement") {
+
+                base = complements[original] || "N";
+            }
+
+            const cell =
+                document.createElement("span");
+
+            cell.className = "dna-base";
+
+            // Global nucleotide coordinate.
+
+            const position = start + i + 1;
+
+            cell.dataset.position = position;
+
+            // Create backbone ticks.
+
+            if (type === "connection") {
+
+                cell.textContent = "";
+
+                if (position % 10 === 0) {
+
+                    cell.classList.add("tick-ten");
+
+                } else if (position % 5 === 0) {
+
+                    cell.classList.add("tick-five");
+                }
+
+            } else {
+
+                cell.textContent = base;
+
+                if (settings.colorBases) {
+
+                    cell.style.color =
+                        baseColors[base] || "#64748b";
+                }
+            }
+
+            container.append(cell);
+        }
+
+        return container;
     }
 
-    container.append(space);
-}
+
     // ======================================================
     // 9. BUILD INDIVIDUAL STRAND ROWS
     // ======================================================
