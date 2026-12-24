@@ -2,6 +2,7 @@
 // ==========================================================
 // PLASMIDLAB v0.2.3
 // Advanced Nucleotide Sequence Viewer
+// Horizontal Backbone and Graduated Position Ticks
 // Developed by Anish Sapkota
 // ==========================================================
 
@@ -9,7 +10,9 @@
 
     "use strict";
 
-    const viewer = document.getElementById("sequenceViewer");
+    const viewer = document.getElementById(
+        "sequenceViewer"
+    );
 
     const toolbar = document.getElementById(
         "sequenceModeToolbar"
@@ -146,25 +149,32 @@
             overflow: auto;
             font-family: Consolas, monospace;
             font-size: 14px;
-            line-height: 1.5;
+            line-height: 20px;
         }
+
+        /* Individual sequence blocks */
 
         .dna-block {
             width: max-content;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .dna-block:last-child {
             margin-bottom: 0;
         }
 
+        /* Nucleotide rows */
+
         .dna-strand-row {
             display: flex;
             align-items: center;
             width: max-content;
             white-space: pre;
-            min-height: 22px;
+            min-height: 20px;
+            line-height: 20px;
         }
+
+        /* Position numbers */
 
         .dna-position {
             display: inline-block;
@@ -176,6 +186,8 @@
             flex-shrink: 0;
         }
 
+        /* Strand direction labels */
+
         .dna-direction {
             display: inline-block;
             width: 3ch;
@@ -185,8 +197,11 @@
             flex-shrink: 0;
         }
 
+        /* Nucleotide containers */
+
         .dna-bases {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
             white-space: pre;
             font-family: inherit;
             font-size: inherit;
@@ -197,25 +212,30 @@
             display: inline-block;
             width: 1ch;
             text-align: center;
+            flex-shrink: 0;
         }
+
+        /* Five-nucleotide spacing */
 
         .dna-space {
             display: inline-block;
             width: 1ch;
+            flex-shrink: 0;
         }
+
+        /* Ten-nucleotide spacing */
 
         .dna-space.wide {
             width: 2ch;
         }
 
-        .dna-connection {
-            color: #94a3b8;
-            user-select: none;
-        }
+        /* Complementary strand */
 
         .dna-complement {
             color: #475569;
         }
+
+        /* End direction labels */
 
         .dna-end {
             display: inline-block;
@@ -223,6 +243,77 @@
             color: #64748b;
             user-select: none;
         }
+
+        /* =================================================
+           HORIZONTAL DNA BACKBONE
+           ================================================= */
+
+        .dna-backbone-row {
+            min-height: 20px;
+            height: 20px;
+            line-height: 20px;
+            user-select: none;
+        }
+
+        .dna-connection {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            height: 20px;
+            user-select: none;
+        }
+
+        /* Continuous horizontal line */
+
+        .dna-connection::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 2px;
+            background: #737373;
+            transform: translateY(-50%);
+        }
+
+        /* Individual nucleotide tick containers */
+
+        .dna-connection .dna-base {
+            position: relative;
+            width: 1ch;
+            height: 20px;
+            flex-shrink: 0;
+            color: transparent;
+        }
+
+        /* Standard nucleotide tick */
+
+        .dna-connection .dna-base::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 2px;
+            height: 6px;
+            background: #737373;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Every fifth nucleotide */
+
+        .dna-connection .dna-base.tick-five::after {
+            height: 12px;
+        }
+
+        /* Every tenth nucleotide */
+
+        .dna-connection .dna-base.tick-ten::after {
+            height: 18px;
+        }
+
+        /* =================================================
+           COLOR LEGEND
+           ================================================= */
 
         #sequenceViewLegend {
             display: flex;
@@ -297,7 +388,7 @@
     }
 
     const connectionCheckbox = createCheckbox(
-        "Base-pair connections"
+        "Backbone and position ticks"
     );
 
     const colorCheckbox = createCheckbox(
@@ -350,6 +441,14 @@
             ambiguous.style.color = "#9333ea";
 
             legend.append(ambiguous);
+
+            const unknown =
+                document.createElement("span");
+
+            unknown.textContent = "N";
+            unknown.style.color = baseColors.N;
+
+            legend.append(unknown);
         }
 
         const note = document.createElement("span");
@@ -423,10 +522,15 @@
     }
 
     // ======================================================
-    // 8. FORMAT NUCLEOTIDES
+    // 8. FORMAT NUCLEOTIDES AND BACKBONE
     // ======================================================
 
-    function makeBases(sequence, type, settings) {
+    function makeBases(
+        sequence,
+        start,
+        type,
+        settings
+    ) {
 
         const container =
             document.createElement("span");
@@ -444,6 +548,11 @@
 
             container.classList.add(
                 "dna-connection"
+            );
+
+            container.setAttribute(
+                "aria-hidden",
+                "true"
             );
         }
 
@@ -481,24 +590,41 @@
                 base = complements[original] || "N";
             }
 
-            if (type === "connection") {
-
-                base = "│";
-            }
-
             const cell =
                 document.createElement("span");
 
             cell.className = "dna-base";
-            cell.textContent = base;
 
-            if (
-                settings.colorBases &&
-                type !== "connection"
-            ) {
+            // Global nucleotide coordinate.
 
-                cell.style.color =
-                    baseColors[base] || "#64748b";
+            const position = start + i + 1;
+
+            cell.dataset.position = position;
+
+            // Create backbone ticks.
+
+            if (type === "connection") {
+
+                cell.textContent = "";
+
+                if (position % 10 === 0) {
+
+                    cell.classList.add("tick-ten");
+
+                } else if (position % 5 === 0) {
+
+                    cell.classList.add("tick-five");
+                }
+
+            } else {
+
+                cell.textContent = base;
+
+                if (settings.colorBases) {
+
+                    cell.style.color =
+                        baseColors[base] || "#64748b";
+                }
             }
 
             container.append(cell);
@@ -522,6 +648,16 @@
         const row = document.createElement("div");
 
         row.className = "dna-strand-row";
+
+        if (type === "connection") {
+
+            row.classList.add("dna-backbone-row");
+
+            row.setAttribute(
+                "aria-hidden",
+                "true"
+            );
+        }
 
         const isFirst = start === 0;
 
@@ -562,6 +698,7 @@
 
             makeBases(
                 sequence,
+                start,
                 type,
                 settings
             ),
@@ -641,7 +778,7 @@
 
             if (settings.doubleStranded) {
 
-                // Optional pairing connections.
+                // Optional horizontal backbone.
 
                 if (settings.showConnections) {
 
@@ -723,12 +860,7 @@
     // 12. INTEGRATE WITH EXISTING APPLICATION
     // ======================================================
 
-    // Replace the existing single-strand renderer.
-
     renderViewer = renderAdvancedViewer;
-
-    // Keep the display controls synchronized
-    // when switching between View and Edit modes.
 
     const originalSetMode = setMode;
 
@@ -738,9 +870,6 @@
 
         syncControls();
     };
-
-    // Keep controls synchronized when closing
-    // the final document.
 
     const originalClearWorkspace = clearWorkspace;
 
