@@ -894,6 +894,51 @@
     // 14. INITIALIZE
     // ======================================================
 
+    // ======================================================
+    // 14. INITIALIZE RESPONSIVE VIEWER
+    // ======================================================
+
+    let resizeTimer = null;
+
+    const sequenceResizeObserver =
+        new ResizeObserver(() => {
+
+            const doc = activeDocument();
+
+            if (!doc || doc.mode !== "View") {
+                return;
+            }
+
+            if (!viewer.clientWidth) {
+                return;
+            }
+
+            clearTimeout(resizeTimer);
+
+            resizeTimer = setTimeout(() => {
+
+                const currentDoc = activeDocument();
+
+                if (
+                    !currentDoc ||
+                    currentDoc.mode !== "View"
+                ) {
+                    return;
+                }
+
+                const newCapacity =
+                    calculateBasesPerLine();
+
+                if (newCapacity !== basesPerLine) {
+
+                    renderAdvancedViewer();
+                }
+
+            }, 100);
+        });
+
+    sequenceResizeObserver.observe(viewer);
+
     syncControls();
 
     if (activeDocument()?.mode === "View") {
@@ -902,6 +947,10 @@
     }
 
 })();
+
+// ==========================================================
+// END OF PLASMIDLAB SEQUENCE VIEWER
+// ==========================================================
 
 // ==========================================================
 // END OF PLASMIDLAB SEQUENCE VIEWER v0.2.3
