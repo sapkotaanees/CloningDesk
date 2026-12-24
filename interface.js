@@ -2043,6 +2043,251 @@
 
 })();
 
+
+
 // ==========================================================
 // END OF PLASMIDLAB INTERFACE v0.2.5
 // ==========================================================
+
+
+// ==========================================================
+// PLASMIDLAB v0.2.5
+// Improved Document Renaming
+// ==========================================================
+
+(function () {
+
+    const tabs = document.getElementById("documentTabs");
+
+    let lastClickId = null;
+    let lastClickTime = 0;
+
+    // ======================================================
+    // 1. RENAME DOCUMENT
+    // ======================================================
+
+    function renameActiveDocument() {
+
+        const doc = activeDocument();
+
+        if (!doc) return;
+
+        const name = window.prompt(
+            "Rename DNA document:",
+            doc.name
+        );
+
+        if (name === null || !name.trim()) return;
+
+        const input =
+            document.getElementById("sequenceName");
+
+        input.value = name.trim();
+
+        input.dispatchEvent(
+            new Event("input", { bubbles: true })
+        );
+
+        status("Document renamed. Save to keep changes.");
+    }
+
+    function getDocumentFromTab(element) {
+
+        const tab = element.closest(".document-tab");
+
+        if (!tab) return null;
+
+        const allTabs = Array.from(
+            tabs.querySelectorAll(".document-tab")
+        );
+
+        const index = allTabs.indexOf(tab);
+
+        return documents[index] || null;
+    }
+
+    // ======================================================
+    // 2. DOUBLE-CLICK RENAMING
+    // ======================================================
+
+    tabs.addEventListener("click", event => {
+
+        const label = event.target.closest(
+            ".document-label"
+        );
+
+        if (!label) return;
+
+        const doc = getDocumentFromTab(label);
+
+        if (!doc) return;
+
+        const now = performance.now();
+
+        if (
+            lastClickId === doc.id &&
+            now - lastClickTime < 400
+        ) {
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            lastClickId = null;
+            lastClickTime = 0;
+
+            activateDocument(doc.id);
+            renameActiveDocument();
+
+            return;
+        }
+
+        lastClickId = doc.id;
+        lastClickTime = now;
+
+    }, true);
+
+    // Prevent the older double-click handler
+    // from opening a second rename prompt.
+
+    tabs.addEventListener("dblclick", event => {
+
+        if (event.target.closest(".document-label")) {
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+
+    }, true);
+
+    // ======================================================
+    // 3. RIGHT-CLICK CONTEXT MENU
+    // ======================================================
+
+    const menu = document.createElement("div");
+
+    menu.hidden = true;
+
+    menu.style.cssText = `
+        position: fixed;
+        min-width: 170px;
+        background: white;
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        padding: 4px;
+        box-shadow: 0 5px 16px #0002;
+        z-index: 2000;
+    `;
+
+    document.body.append(menu);
+
+    function closeContextMenu() {
+        menu.hidden = true;
+    }
+
+    function addMenuItem(label, action) {
+
+        const button = document.createElement("button");
+
+        button.textContent = label;
+
+        button.className = "menu-item";
+
+        button.onclick = () => {
+
+            closeContextMenu();
+            action();
+        };
+
+        menu.append(button);
+    }
+
+    tabs.addEventListener("contextmenu", event => {
+
+        const doc = getDocumentFromTab(event.target);
+
+        if (!doc) return;
+
+        event.preventDefault();
+
+        menu.replaceChildren();
+
+        addMenuItem("Rename document", () => {
+
+            activateDocument(doc.id);
+            renameActiveDocument();
+        });
+
+        addMenuItem("Save document", () => {
+
+            activateDocument(doc.id);
+            saveSequence();
+        });
+
+        addMenuItem("Export FASTA", () => {
+
+            activateDocument(doc.id);
+            exportFasta();
+        });
+
+        addMenuItem("Close document", () => {
+
+            closeDocument(doc.id);
+        });
+
+        menu.hidden = false;
+
+        menu.style.left = Math.max(
+            0,
+            Math.min(
+                event.clientX,
+                window.innerWidth - menu.offsetWidth - 5
+            )
+        ) + "px";
+
+        menu.style.top = Math.max(
+            0,
+            Math.min(
+                event.clientY,
+                window.innerHeight - menu.offsetHeight - 5
+            )
+        ) + "px";
+    });
+
+    document.addEventListener("click", event => {
+
+        if (!menu.contains(event.target)) {
+            closeContextMenu();
+        }
+    });
+
+    window.addEventListener(
+        "resize",
+        closeContextMenu
+    );
+
+    // ======================================================
+    // 4. F2 KEYBOARD SHORTCUT
+    // ======================================================
+
+    document.addEventListener("keydown", event => {
+
+        if (event.key === "Escape") {
+            closeContextMenu();
+        }
+
+        if (event.key === "F2" && activeDocument()) {
+
+            event.preventDefault();
+
+            closeContextMenu();
+
+            renameActiveDocument();
+        }
+    });
+
+})();
+
+// ==========================================================
+// END OF DOCUMENT RENAMING MODULE
+// ==========================================================
+
