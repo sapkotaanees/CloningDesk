@@ -1,166 +1,422 @@
 
+/* ======================================================
+   PLASMIDLAB v0.2.0
+   Modern Professional Workspace
+   ====================================================== */
+
+:root {
+    --navy: #153447;
+    --teal: #0d9488;
+    --sidebar: #e8edf3;
+    --border: #cbd5e1;
+    --text: #243447;
+    --muted: #64748b;
+}
+
 * {
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 body {
     margin: 0;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
     font-family: Arial, sans-serif;
-    background: #f1f5f9;
-    color: #243447;
+    font-size: 13px;
+    background: #ffffff;
+    color: var(--text);
+    overflow: hidden;
 }
 
-header {
-    background: #153447;
+/* TITLE BAR */
+
+.titlebar {
+    height: 42px;
+    flex-shrink: 0;
+    background: var(--navy);
     color: white;
-    padding: 18px 24px;
     display: flex;
     align-items: center;
-    gap: 20px;
+    padding: 0 16px;
+    gap: 14px;
 }
 
-header h1 {
-    margin: 0;
-    font-size: 26px;
+.brand {
+    font-size: 19px;
+    font-weight: bold;
+    letter-spacing: 0.4px;
 }
 
-header span {
+.version {
     color: #b5d6dc;
-    font-size: 13px;
+    font-size: 11px;
 }
 
-nav {
-    background: white;
-    padding: 12px;
-    border-bottom: 1px solid #dbe2e8;
+/* TOOLBAR */
+
+.toolbar {
     display: flex;
-    gap: 8px;
+    align-items: center;
     flex-wrap: wrap;
+    gap: 6px;
+    padding: 7px 10px;
+    background: #f1f5f9;
+    border-bottom: 1px solid var(--border);
 }
 
 button {
-    border: 1px solid #ccd6df;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--text);
     background: white;
-    color: #243447;
-    padding: 10px 16px;
-    border-radius: 6px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 7px 12px;
     cursor: pointer;
 }
 
 button:hover {
-    background: #e0f2f1;
-    border-color: #0d9488;
+    background: #dcefeb;
+    border-color: var(--teal);
 }
+
+/* WORKSPACE GRID */
 
 .workspace {
+    --explorer-width: 210px;
+    --properties-width: 235px;
+
     display: grid;
-    grid-template-columns: 230px 1fr;
-    min-height: 80vh;
+    grid-template-columns:
+        44px
+        var(--explorer-width)
+        minmax(0, 1fr)
+        var(--properties-width);
+
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
 }
 
-aside {
-    background: #e2e8f0;
-    padding: 20px;
+.workspace.hide-explorer {
+    --explorer-width: 0px;
 }
 
-aside button {
+.workspace.hide-properties {
+    --properties-width: 0px;
+}
+
+.hide-explorer #explorer,
+.hide-properties #properties {
+    visibility: hidden;
+    padding: 0;
+    border: none;
+}
+
+/* ACTIVITY BAR */
+
+.activity-bar {
+    background: #233e50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding-top: 10px;
+}
+
+.activity-bar button {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    font-size: 22px;
+    background: transparent;
+    color: #e2e8f0;
+    border: none;
+}
+
+.activity-bar button:hover,
+.activity-bar button.active {
+    background: var(--teal);
+    color: white;
+}
+
+/* LEFT EXPLORER */
+
+#explorer {
+    min-width: 0;
+    overflow: auto;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    padding: 14px 10px;
+}
+
+aside h3 {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.6px;
+    margin: 0 0 18px;
+}
+
+.section-heading {
+    font-weight: bold;
+    padding: 8px 5px;
+}
+
+#sequenceList button {
     width: 100%;
     text-align: left;
-    margin-bottom: 6px;
+    margin: 2px 0;
+    border: none;
+    background: transparent;
     overflow-wrap: anywhere;
 }
 
+#sequenceList button:hover {
+    background: #cce8e5;
+}
+
+/* CENTRAL WORKSPACE */
+
 main {
-    padding: 20px;
     min-width: 0;
-}
-
-.panel {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     background: white;
-    border: 1px solid #dbe2e8;
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 16px;
 }
 
-label {
-    display: block;
-    margin: 12px 0 6px;
+.document-header {
+    padding: 8px 14px;
+    background: #e2e8f0;
+    border-bottom: 1px solid var(--border);
+}
+
+#sequenceName {
+    width: 100%;
+    max-width: 350px;
     font-weight: bold;
     font-size: 14px;
+    border: 1px solid transparent;
+    background: white;
+    padding: 8px;
+    border-radius: 4px;
 }
 
-input, textarea, select {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #b8c5d1;
-    border-radius: 5px;
-    font-size: 15px;
+#sequenceName:focus {
+    border-color: var(--teal);
+    outline: none;
+}
+
+/* WORKSPACE TABS */
+
+.tabs {
+    display: flex;
+    flex-shrink: 0;
+    gap: 4px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+}
+
+.tabs button {
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    padding: 12px 15px;
+    color: var(--muted);
+}
+
+.tabs button.active {
+    border-bottom-color: var(--teal);
+    color: var(--teal);
+    font-weight: bold;
+}
+
+.tab-content {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    padding: 18px;
+    overflow: auto;
+}
+
+.panel-heading h3 {
+    font-size: 14px;
+    margin: 0 0 12px;
 }
 
 textarea {
-    min-height: 150px;
-    font-family: monospace;
-    line-height: 1.7;
+    width: 100%;
+    min-height: 240px;
+    padding: 12px;
+    font-family: Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.8;
+    border: 1px solid var(--border);
+    border-radius: 5px;
     resize: vertical;
-    overflow-wrap: anywhere;
+    color: var(--text);
 }
 
-.statistics {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-}
-
-.statistics h2 {
-    color: #0d9488;
-    margin-bottom: 0;
+textarea:focus {
+    border-color: var(--teal);
+    outline: none;
 }
 
 #dnaMap {
-    display: block;
     width: 100%;
-    max-height: 350px;
+    height: auto;
+    max-height: 65vh;
+    display: block;
+}
+
+.placeholder {
+    color: var(--muted);
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px dashed var(--border);
+    border-radius: 5px;
+}
+
+/* RIGHT PROPERTIES PANEL */
+
+#properties {
+    min-width: 0;
+    overflow: auto;
+    background: #f1f5f9;
+    border-left: 1px solid var(--border);
+    padding: 16px;
+}
+
+.property {
+    margin-bottom: 20px;
+}
+
+.property label {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.property strong {
+    display: block;
+    font-size: 18px;
+    color: var(--text);
+}
+
+select {
+    width: 100%;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px;
+    color: var(--text);
+}
+
+.composition-panel {
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
 }
 
 #composition {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-around;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
 }
 
 .nucleotide {
+    background: white;
+    border: 1px solid #dbe2e8;
+    border-radius: 5px;
+    padding: 10px 4px;
     text-align: center;
-    padding: 12px;
 }
 
 .nucleotide strong {
-    font-size: 24px;
+    font-size: 19px;
+}
+
+.nucleotide p {
+    margin: 6px 0;
+    font-size: 13px;
+}
+
+.nucleotide small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* STATUS BAR */
+
+footer {
+    flex-shrink: 0;
+    min-height: 28px;
+    background: var(--navy);
+    color: white;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11px;
 }
 
 #status {
-    font-size: 13px;
+    margin: 0;
     overflow-wrap: anywhere;
+    color: white !important;
 }
 
-footer {
-    padding: 18px;
-    text-align: center;
-    color: #64748b;
-    font-size: 12px;
-}
+/* SMALLER SCREENS */
 
-@media (max-width: 650px) {
+@media (max-width: 1000px) {
     .workspace {
-        grid-template-columns: 1fr;
+        --explorer-width: 165px;
+        --properties-width: 185px;
+    }
+}
+
+@media (max-width: 700px) {
+    .workspace {
+        --explorer-width: 0px;
+        --properties-width: 0px;
     }
 
-    main {
+    .workspace:not(.hide-explorer) #explorer,
+    .workspace:not(.hide-properties) #properties {
+        padding: 0;
+        border: none;
+    }
+
+    .workspace.hide-explorer {
+        --explorer-width: 145px;
+    }
+
+    .workspace.hide-explorer #explorer {
+        visibility: visible;
         padding: 10px;
     }
 
-    aside {
-        padding: 12px;
+    .workspace.hide-properties {
+        --properties-width: 150px;
+    }
+
+    .workspace.hide-properties #properties {
+        visibility: visible;
+        padding: 10px;
+    }
+
+    .tab-content {
+        padding: 10px;
     }
 }
