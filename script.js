@@ -565,3 +565,375 @@ analyze();
 // ==========================================================
 // END OF PLASMIDLAB v0.1.1
 // ==========================================================
+
+// ==========================================================
+// PLASMIDLAB v0.1.2
+// Automatic cleaning and nucleotide viewing modes
+// ==========================================================
+
+(function () {
+
+    const editor = $("sequence");
+    let currentMode = "Edit";
+
+    // ------------------------------------------------------
+    // 1. Automatic sequence cleaning
+    // ------------------------------------------------------
+
+    function cleanDNA(value) {
+        return value
+            .toUpperCase()
+            .replace(/[^ATGCRYSWKMBDHVN]/g, "");
+    }
+
+    editor.addEventListener("input", function () {
+
+        const original = editor.value;
+        const cursor = editor.selectionStart;
+
+        const cleaned = cleanDNA(original);
+
+        const newCursor = cleanDNA(
+            original.slice(0, cursor)
+        ).length;
+
+        const removed = original.length - cleaned.length;
+
+        editor.value = cleaned;
+
+        editor.setSelectionRange(
+            newCursor,
+            newCursor
+        );
+
+        analyze();
+
+        if (removed > 0) {
+            status(
+                removed +
+                " unsupported character(s) removed."
+            );
+        }
+
+    });
+
+    // Handle pasted FASTA headers separately.
+
+    editor.addEventListener("paste", function (event) {
+
+        event.preventDefault();
+
+        let pasted = event.clipboardData.getData("text");
+
+        const lines = pasted.split(/\r?\n/);
+
+        const headers = lines.filter(
+            line => line.trim().startsWith(">")
+        );
+
+        if (headers.length > 1) {
+            status(
+                "Paste only one FASTA sequence at a time.",
+                true
+            );
+            return;
+        }
+
+        if (headers.length === 1) {
+            pasted = lines.filter(
+                line => !line.trim().startsWith(">")
+            ).join("\n");
+        }
+
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+
+        const cleaned = cleanDNA(pasted);
+
+        editor.setRangeText(
+            cleaned,
+            start,
+            end,
+            "end"
+        );
+
+        analyze();
+
+        const removed = pasted.length - cleaned.length;
+
+        status(
+            "Pasted " + cleaned.length +
+            " nucleotides. " + removed +
+            " unsupported character(s) removed."
+        );
+
+    });
+
+    // ------------------------------------------------------
+    // 2. Create mode toolbar
+    // ------------------------------------------------------
+
+    const toolbar = document.createElement("div");
+
+    toolbar.style.cssText = `
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 10px 0;
+    `;
+
+    const viewButton = document.createElement("button");
+    viewButton.textContent = "View nucleotides";
+
+    const editButton = document.createElement("button");
+    editButton.textContent = "Edit nucleotides";
+
+    const copyButton = document.createElement("button");
+    copyButton.textContent = "Copy sequence";
+
+    toolbar.append(
+        viewButton,
+        editButton,
+        copyButton
+    );
+
+    editor.before(toolbar);
+
+    // ------------------------------------------------------
+    // 3. Create numbered sequence viewer
+    // ------------------------------------------------------
+
+    const viewer = document.createElement("div");
+
+    viewer.style.cssText = `
+        background: #f8fafc;
+        border: 1px solid #b8c5d1;
+        border-radius: 6px;
+        padding: 15px;
+        min-height: 100px;
+        max-height: 400px;
+        overflow: auto;
+        font-family: monospace;
+        font-size: 14px;
+        line-height: 2;
+        user-select: text;
+    `;
+
+    editor.after(viewer);
+
+    function renderViewer() {
+
+        viewer.replaceChildren();
+
+        const seq = cleanDNA(editor.value);
+
+        if (!seq.length) {
+            viewer.textContent = "No sequence available.";
+            return;
+        }
+
+        const basesPerLine = 60;
+        const fragment = document.createDocumentFragment();
+
+        for (
+            let i = 0;
+            i < seq.length;
+            i += basesPerLine
+        ) {
+
+            const row = document.createElement("div");
+
+            row.style.cssText = `
+                display: flex;
+                gap: 20px;
+                white-space: nowrap;
+            `;
+
+            const position = document.createElement("span");
+
+            position.textContent = (i + 1).toString();
+
+            position.style.cssText = `
+                min-width: 65px;
+                text-align: right;
+                color: #64748b;
+                user-select: none;
+            `;
+
+            const bases = document.createElement("span");
+
+            const line = seq.slice(
+                i,
+                i + basesPerLine
+            );
+
+            bases.textContent = line
+                .match(/.{1,10}/g)
+                .join(" ");
+
+            bases.style.color = "#243447";
+
+            row.append(position, bases);
+            fragment.append(row);
+        }
+
+        viewer.append(fragment);
+    }
+
+    // ------------------------------------------------------
+    // 4. Switch between View and Edit modes
+    // ------------------------------------------------------
+
+    function setMode(mode) {
+
+        currentMode = mode;
+
+        const editing = mode === "Edit";
+
+        editor.style.display =
+            editing ? "block" : "none";
+
+        editor.readOnly = !editing;
+
+        viewer.style.display =
+            editing ? "none" : "block";
+
+        viewButton.style.background =
+            editing ? "white" : "#0d9488";
+
+        viewButton.style.color =
+            editing ? "#243447" : "white";
+
+        editButton.style.background =
+            editing ? "#0d9488" : "white";
+
+        editButton.style.color =
+            editing ? "white" : "#243447";
+
+        if (editing) {
+            editor.focus();
+        } else {
+            renderViewer();
+        }
+    }
+
+    viewButton.onclick = function () {
+        setMode("View");
+    };
+
+    editButton.onclick = function () {
+        setMode("Edit");
+    };
+
+    // ------------------------------------------------------
+    // 5. Copy nucleotide sequence
+    // ------------------------------------------------------
+
+    copyButton.onclick = async function () {
+
+        try {
+            await navigator.clipboard.writeText(
+                cleanDNA(editor.value)
+            );
+
+            status("DNA sequence copied.");
+
+        } catch {
+            status("Unable to copy sequence.", true);
+        }
+    };
+
+    // ------------------------------------------------------
+    // 6. Integrate with existing buttons
+    // ------------------------------------------------------
+
+    const originalNew = $("newBtn").onclick;
+
+    $("newBtn").onclick = function () {
+        originalNew();
+        setMode("Edit");
+    };
+
+    const originalSave = $("saveBtn").onclick;
+
+    $("saveBtn").onclick = function () {
+        originalSave();
+
+        if (
+            activeId &&
+            $("status").textContent ===
+                "Saved in this browser."
+        ) {
+            setMode("View");
+        }
+    };
+
+    // Open saved sequences in View mode.
+
+    $("sequenceList").addEventListener(
+        "click",
+        function (event) {
+
+            if (event.target.closest("button")) {
+                setMode("View");
+            }
+
+        }
+    );
+
+    // Update the viewer after successful file import.
+
+    $("fileInput").addEventListener(
+        "change",
+        function (event) {
+
+            const file = event.target.files[0];
+
+            if (!file) return;
+
+            const observer = new MutationObserver(
+                function () {
+
+                    const message =
+                        $("status").textContent;
+
+                    if (
+                        message ===
+                        "File imported successfully."
+                    ) {
+                        setMode("View");
+                        observer.disconnect();
+                    } else if (
+                        $("status").style.color ===
+                        "rgb(220, 38, 38)"
+                    ) {
+                        observer.disconnect();
+                    }
+                }
+            );
+
+            observer.observe($("status"), {
+                childList: true,
+                characterData: true,
+                subtree: true
+            });
+
+            setTimeout(
+                () => observer.disconnect(),
+                30000
+            );
+        }
+    );
+
+    // ------------------------------------------------------
+    // 7. Initialize
+    // ------------------------------------------------------
+
+    setMode("Edit");
+
+})();
+
+// ==========================================================
+// END OF VERSION 0.1.2 MODULE
+// ==========================================================
