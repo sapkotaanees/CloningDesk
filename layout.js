@@ -1,6 +1,6 @@
 // Currently not loading.
 // ==========================================================
-// PLASMIDLAB v0.2.2
+// CloningDesk v0.2.2
 // Workspace Layout Manager
 // ==========================================================
 
@@ -13,7 +13,7 @@
     const properties = document.getElementById("properties");
     const toolbar = document.querySelector(".toolbar");
 
-    const storageKey = "plasmidlab-layout-v022";
+    const storageKey = "CloningDesk-layout-v022";
 
     const defaults = {
         explorerWidth: 210,
@@ -824,7 +824,7 @@
 
     if (footerVersion) {
         footerVersion.textContent =
-            "PlasmidLab v0.2.2";
+            "CloningDesk v0.2.2";
     }
 
     // ======================================================
@@ -836,5 +836,5 @@
 })();
 
 // ==========================================================
-// END OF PLASMIDLAB LAYOUT MANAGER
+// END OF CloningDesk LAYOUT MANAGER
 // ==========================================================
