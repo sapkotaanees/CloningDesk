@@ -3,7 +3,15 @@
 
 Free, browser-based molecular biology workspace.
 
-Developed by Anish Sapkota by vibe coding, all thanks to chatgpt.
+Developed by Anish Sapkota.
+
+# CloningDesk
+
+Free Molecular Biology Workspace
+
+[![Launch CloningDesk](https://img.shields.io/badge/Launch-CloningDesk-0d9488?style=for-the-badge)](https://sapkotaanees.github.io/CloningDesk/)
+
+
 
 ## About
 
