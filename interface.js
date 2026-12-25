@@ -1,6 +1,6 @@
 
 // ==========================================================
-// PLASMIDLAB v0.2.5
+// CloningDesk v0.2.5
 // Compact Professional Interface
 // Developed by Anish Sapkota
 // ==========================================================
@@ -23,7 +23,7 @@
     const selectionToolbar = byId("selectionToolbar");
     const selectionStatistics = byId("selectionStatistics");
 
-    const storageKey = "plasmidlab-interface-v025";
+    const storageKey = "CloningDesk-interface-v025";
 
     // ======================================================
     // 1. INTERFACE SETTINGS
@@ -1828,12 +1828,12 @@
     createMenu("Help", [
 
         {
-            label: "About PlasmidLab",
+            label: "About CloningDesk",
 
             action: () => {
 
                 window.alert(
-                    "PlasmidLab v0.2.5\n\n" +
+                    "CloningDesk v0.2.5\n\n" +
                     "Molecular Biology Workspace\n" +
                     "Developed by Anish Sapkota\n\n" +
                     "Browser-based DNA visualization.\n" +
@@ -2046,12 +2046,12 @@
 
 
 // ==========================================================
-// END OF PLASMIDLAB INTERFACE v0.2.5
+// END OF CloningDesk INTERFACE v0.2.5
 // ==========================================================
 
 
 // ==========================================================
-// PLASMIDLAB v0.2.5
+// CloningDesk v0.2.5
 // Improved Document Renaming
 // ==========================================================
 
