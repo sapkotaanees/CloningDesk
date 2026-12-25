@@ -1,13 +1,13 @@
 
 // ==========================================================
-// PLASMIDLAB v0.2.1
+// CloningDesk v0.2.1
 // Multiple Document Workspace
 // Developed by Anish Sapkota
 // ==========================================================
 
 const $ = id => document.getElementById(id);
 
-const storageKey = "plasmidlab-v01";
+const storageKey = "CloningDesk-v01";
 
 let library = [];
 let documents = [];
@@ -1356,7 +1356,7 @@ const footerVersion =
     document.querySelector("footer span:last-child");
 
 if (footerVersion) {
-    footerVersion.textContent = "PlasmidLab v0.2.1";
+    footerVersion.textContent = "CloningDesk v0.2.1";
 }
 
 const statusObserver = new MutationObserver(() => {
@@ -1397,5 +1397,5 @@ $("sequenceList").addEventListener("click", event => {
 });
 
 // ==========================================================
-// END OF PLASMIDLAB v0.2.1
+// END OF CloningDesk v0.2.1
 // ==========================================================
