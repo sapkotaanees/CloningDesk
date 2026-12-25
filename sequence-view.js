@@ -1,6 +1,6 @@
 
 // ==========================================================
-// PLASMIDLAB v0.2.3
+// CloningDesk v0.2.3
 // Advanced Nucleotide Sequence Viewer
 // Horizontal Backbone and Graduated Position Ticks
 // Developed by Anish Sapkota
@@ -928,7 +928,7 @@
     if (footerVersion) {
 
         footerVersion.textContent =
-            "PlasmidLab v0.2.3";
+            "CloningDesk v0.2.3";
     }
 
     // ======================================================
@@ -990,9 +990,9 @@
 })();
 
 // ==========================================================
-// END OF PLASMIDLAB SEQUENCE VIEWER
+// END OF CloningDesk SEQUENCE VIEWER
 // ==========================================================
 
 // ==========================================================
-// END OF PLASMIDLAB SEQUENCE VIEWER v0.2.3
+// END OF CloningDesk SEQUENCE VIEWER v0.2.3
 // ==========================================================
