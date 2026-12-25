@@ -1,6 +1,6 @@
 
 // ==========================================================
-// PLASMIDLAB v0.2.4
+// CloningDesk v0.2.4
 // Interactive Nucleotide Selection
 // Developed by Anish Sapkota
 // ==========================================================
@@ -936,7 +936,7 @@
     if (footerVersion) {
 
         footerVersion.textContent =
-            "PlasmidLab v0.2.4";
+            "CloningDesk v0.2.4";
     }
 
     // ======================================================
@@ -948,5 +948,5 @@
 })();
 
 // ==========================================================
-// END OF PLASMIDLAB SELECTION MODULE v0.2.4
+// END OF CloningDesk SELECTION MODULE v0.2.4
 // ==========================================================
